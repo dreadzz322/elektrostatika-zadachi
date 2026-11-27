@@ -1,0 +1,1283 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задачи по электростатике</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== Цвета: светлая тема ===== */
+  :root {
+    --bg: #f3f5fb; --card: #ffffff; --text: #19203a; --muted: #636b85; --line: #e1e5f0;
+    --field: #f6f8fd;
+    --accent: #7c3aed; --accent2: #ec4899; --gold: #f5a524;
+    --ok: #16a34a; --ok-bg: #e8f7ee; --bad: #dc2626; --bad-bg: #fdecec;
+    --hint-bg: #fff6df; --sol-bg: #eceefe;
+    --c-coul: #2563eb; --c-pot: #059669; --c-cap: #db2777;
+    --shadow: 0 6px 20px rgba(30, 40, 120, .08);
+  }
+  /* ===== Цвета: тёмная тема телефона ===== */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1020; --card: #171b2e; --text: #e9ecf8; --muted: #9ba2bd; --line: #2a3050;
+      --field: #11152a;
+      --accent: #a78bfa; --accent2: #f472b6; --gold: #ffc246;
+      --ok: #4ade80; --ok-bg: #14301f; --bad: #f87171; --bad-bg: #3a1a1a;
+      --hint-bg: #352d17; --sol-bg: #22264a;
+      --c-coul: #60a5fa; --c-pot: #34d399; --c-cap: #f472b6;
+      --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 16px; }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ===== Шапка с градиентом и «искрами» ===== */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #312e81 0%, #7c3aed 55%, #ec4899 115%);
+    border-radius: 0 0 28px 28px; padding: 28px 16px 22px;
+  }
+  .hero-in { position: relative; z-index: 1; max-width: 688px; margin: 0 auto; }
+  .hero h1 { font-size: 2rem; font-weight: 900; margin: 0; letter-spacing: -.5px; line-height: 1.15; }
+  .hero p { margin: 6px 0 16px; opacity: .92; }
+  .bolt { position: absolute; opacity: .22; animation: zap 4s ease-in-out infinite; }
+  @keyframes zap { 0%, 100% { opacity: .12; transform: scale(1); } 8% { opacity: .5; } 10% { opacity: .15; } 12% { opacity: .45; transform: scale(1.06); } 30% { opacity: .2; } }
+  .chg { position: absolute; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 900; font-size: 1.6rem; color: rgba(255,255,255,.6); background: rgba(255,255,255,.14); animation: float 8s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); } 25% { transform: translate(16px, -12px); }
+    50% { transform: translate(-10px, 10px); } 75% { transform: translate(10px, 8px); }
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: rgba(255,255,255,.16); border-radius: 14px; padding: 8px 10px; backdrop-filter: blur(4px); }
+  .stat b { display: block; font-size: 1.35rem; font-weight: 900; line-height: 1.2; }
+  .stat span { font-size: .78rem; opacity: .9; }
+  .rank { margin-top: 10px; background: rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; }
+  .rank-top { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+  .rank-top b { font-weight: 900; }
+  .rank-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); margin-top: 6px; overflow: hidden; }
+  .rank-bar div { height: 100%; width: 0; background: #fff; border-radius: 4px; transition: width .5s; }
+
+  /* ===== Липкая полоска: вкладки и прогресс ===== */
+  .sticky { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0 8px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 8px; }
+  .tabs button { border: 0; background: none; color: var(--muted); font-weight: 800; font-size: .92rem; padding: 8px 4px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), #db2777); color: #fff; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .5s; }
+  .sticky-row { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: var(--muted); margin-top: 4px; }
+  .sticky-row b { color: var(--gold); }
+  .exam-row { display: flex; justify-content: space-between; font-size: .95rem; font-weight: 700; }
+  .exam-row b { color: var(--accent); font-size: 1.05rem; }
+  .exam-row.late b#exTime { color: var(--bad); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .4; } }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 0; cursor: pointer; }
+
+  /* ===== Общий вид карточек ===== */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px; margin: 14px 0; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+  .view { animation: rise .3s ease both; }
+
+  /* ===== Симулятор цепи ===== */
+  #esCanvas { display: block; width: 100%; height: 270px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); touch-action: none; cursor: grab; }
+  .seg { display: inline-flex; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; color: var(--muted); font-weight: 800; font-size: .88rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .mode { display: flex; justify-content: center; margin: 0 0 10px; }
+  .mode .seg { width: 100%; }
+  .mode .seg button { flex: 1; }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
+  .g { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; }
+  .g span { display: block; font-size: .75rem; color: var(--muted); }
+  .g b { font-size: 1.3rem; font-weight: 900; }
+  .g small { color: var(--muted); margin-left: 2px; }
+  .g.i b { color: var(--accent); }
+  .ctable { font-size: .88rem; }
+  .ctable th { text-align: right; color: var(--muted); font-weight: 700; padding: 4px; }
+  .ctable th:first-child { text-align: left; }
+  .ctable td { text-align: right; font-weight: 700; padding: 5px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .ctable td:first-child { text-align: left; font-weight: 800; }
+  .ctable tr.total td { color: var(--accent); }
+  .sl { display: block; margin: 10px 0; }
+  .sl-top { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; }
+  .sl-top output { color: var(--accent); font-weight: 800; }
+  input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); height: 28px; }
+  .sim-tip { background: var(--sol-bg); border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin: 10px 0 0; min-height: 3em; }
+  .flash { animation: tipflash .6s; }
+  @keyframes tipflash { from { transform: scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
+  .plot-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; gap: 8px; }
+  .plot-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+  #plotCanvas { display: block; width: 100%; height: 190px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
+  .plot-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 8px; }
+  .plot-note { font-size: .88rem; color: var(--muted); margin: 0; }
+
+  /* ===== Кнопка скачивания теории ===== */
+  .theory { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); transition: transform .1s; }
+  .theory:active { transform: scale(.98); }
+  .theory-ic {
+    flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #2b579a, #4a8be0); color: #fff; font-weight: 900; font-size: 1.3rem;
+  }
+  .theory-tx { flex: 1; min-width: 0; }
+  .theory-tx b { display: block; font-weight: 800; }
+  .theory-tx small { color: var(--muted); }
+  .theory-arr { flex: none; font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+
+  /* ===== Шпаргалка ===== */
+  details.sheet summary { font-weight: 800; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 10px; }
+  .sheet td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  .sheet td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+  .rules { font-size: .92rem; margin: 10px 0 0; padding-left: 20px; }
+
+  /* ===== Фильтр по темам ===== */
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; font-size: .9rem; font-weight: 700; cursor: pointer;
+  }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ===== Карточка задачи ===== */
+  .task { border-left: 5px solid var(--tc); animation: rise .4s ease both; }
+  .task.coul { --tc: var(--c-coul); } .task.pot { --tc: var(--c-pot); } .task.cap { --tc: var(--c-cap); }
+  .task.hidden { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .task-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .tag { font-size: .75rem; font-weight: 800; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent);
+    padding: 3px 10px; border-radius: 999px; }
+  .stars { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; }
+  .stars .on { color: var(--gold); }
+  .stars .pot { color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+  .stars .off { color: var(--line); }
+  .stars.pop span.on { display: inline-block; animation: pop .5s ease both; }
+  .stars.pop span.on:nth-child(2) { animation-delay: .1s; } .stars.pop span.on:nth-child(3) { animation-delay: .2s; }
+  @keyframes pop { 0% { transform: scale(.2) rotate(-40deg); } 60% { transform: scale(1.5) rotate(10deg); } 100% { transform: none; } }
+  .task.solved { background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 7%, var(--card)), var(--card) 70%); }
+  .cond { margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input {
+    flex: 1; min-width: 0; font: inherit; font-weight: 700; padding: 11px 12px; border-radius: 12px;
+    border: 2px solid var(--line); background: var(--field); color: var(--text); outline: none; transition: border-color .2s;
+  }
+  .row input:focus { border-color: var(--accent); }
+  .unit { color: var(--muted); white-space: nowrap; font-weight: 700; }
+  .fmt { font-size: .8rem; color: var(--muted); margin: 4px 0 10px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btns button, .bigbtn {
+    font-size: .95rem; font-weight: 700; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); transition: transform .1s;
+  }
+  .btns button:active, .opts button:active, .chip:active, .bigbtn:active { transform: scale(.96); }
+  .btns button.main, .bigbtn { background: linear-gradient(135deg, var(--accent), #db2777); color: #fff; border: 0; }
+  .bigbtn { display: block; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 800; margin: 14px 0; }
+  .btns button.next { background: linear-gradient(135deg, var(--accent2), #9333ea); color: #fff; border: 0; }
+  .btns button.next.ready { animation: nudge 1.2s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateX(4px); } }
+  .btns small { font-weight: 600; color: var(--muted); }
+  .msg { margin-top: 10px; padding: 9px 12px; border-radius: 12px; display: none; font-weight: 700; }
+  .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); animation: rise .3s; }
+  .msg.bad { display: block; background: var(--bad-bg); color: var(--bad); animation: rise .3s; }
+  .hint, .sol { margin-top: 10px; padding: 10px 12px; border-radius: 12px; display: none; }
+  .hint { background: var(--hint-bg); }
+  .sol { background: var(--sol-bg); }
+  .hint.show, .sol.show { display: block; animation: rise .3s; }
+  .sol p { margin: 4px 0; }
+  .shake { animation: shake .45s; }
+  @keyframes shake {
+    0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
+  }
+
+  /* ===== Графики, схемы и варианты ответа ===== */
+  .graph { margin: 0 0 10px; color: var(--text); }
+  .graph svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+  .gl { stroke: var(--accent); }
+  .gd { fill: var(--accent); }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .opts button {
+    font: inherit; font-weight: 700; text-align: left; padding: 11px 12px; border-radius: 12px; cursor: pointer;
+    border: 2px solid var(--line); background: var(--field); color: var(--text); transition: transform .1s;
+  }
+  .opts button.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--field)); }
+  .opts button.right { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .opts button.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+  /* ===== Тренажёр и контрольная ===== */
+  .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .mini-stats div { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; }
+  .mini-stats b { display: block; font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+  .mini-stats span { font-size: .75rem; color: var(--muted); }
+  .exam-rules { margin: 8px 0 0; padding-left: 20px; }
+  .exam-rules li { margin: 2px 0; }
+  .grade { font-size: 4.5rem; font-weight: 900; line-height: 1; margin: 6px 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .result-head { text-align: center; }
+  .rv-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+  .rv-ok { color: var(--ok); } .rv-bad { color: var(--bad); }
+  .rv p { margin: 4px 0; font-size: .92rem; }
+  .rv details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: .92rem; margin-top: 6px; }
+  .rv details .sol { display: block; }
+
+  /* ===== Всплывающие сообщения, конфетти, финальное окно ===== */
+  #toasts { position: fixed; left: 0; right: 0; bottom: 18px; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
+  .toast {
+    background: var(--text); color: var(--bg); font-weight: 800; padding: 10px 18px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: toastIn .35s ease both; text-align: center;
+  }
+  .toast.out { animation: toastOut .4s ease both; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  .modal { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 10, 30, .55); }
+  .modal.show { display: flex; animation: rise .3s; }
+  .modal-box { background: var(--card); border-radius: 24px; padding: 24px 20px; max-width: 380px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+  .modal-box h2 { font-size: 1.5rem; font-weight: 900; margin: 0 0 4px; }
+  .big-stars { font-size: 2.6rem; font-weight: 900; color: var(--gold); margin: 8px 0 0; }
+  .modal-box .btns { justify-content: center; margin-top: 16px; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; margin: 24px 0 8px; }
+  footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+  /* Если в телефоне отключены анимации — уважаем это */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="chg" style="left:-10px;top:26px">+</span>
+  <span class="chg" style="right:16px;top:12px;animation-delay:-2s">−</span>
+  <span class="chg" style="right:-16px;bottom:-14px;width:84px;height:84px;font-size:2.4rem;animation-delay:-4s">+</span>
+  <span class="chg" style="left:46%;top:4px;width:26px;height:26px;font-size:1rem;animation-delay:-6s">−</span>
+  <div class="hero-in">
+    <h1>Электростатика</h1>
+    <p>Закон Кулона, напряжённость, потенциал, конденсаторы, 10 класс. Решай, собирай звёзды, повышай звание.</p>
+    <div class="stats">
+      <div class="stat"><b id="stStars">0</b><span>звёзд из 39</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>серия подряд</span></div>
+      <div class="stat"><b id="stBest">0</b><span>лучшая серия</span></div>
+    </div>
+    <div class="rank">
+      <div class="rank-top"><span>Звание: <b id="rankName">Пробный заряд</b></span><span id="rankNext"></span></div>
+      <div class="rank-bar"><div id="rankFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="sticky">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-v="tasks" class="on">Задачи</button>
+      <button type="button" data-v="train">Тренажёр</button>
+      <button type="button" data-v="exam">Контрольная</button>
+    </nav>
+    <div id="rowTasks">
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="sticky-row"><span id="progressText">Решено 0 из 13</span><span><b id="stickyStars">★ 0</b></span><button id="reset" class="linkbtn" type="button">Сбросить</button></div>
+    </div>
+    <div id="rowTrain" class="sticky-row" hidden><span>Верно с первого раза: <b id="trRow">0 из 0</b></span><button id="trReset" class="linkbtn" type="button">Обнулить</button></div>
+    <div id="rowExam" class="exam-row" hidden><span>Осталось <b id="exTime">20:00</b></span><span>Отвечено <b id="exAns">0</b> из 10</span></div>
+  </div>
+
+  <!-- ================= Вкладка «Задачи» ================= -->
+  <div id="view-tasks" class="view">
+    <!-- Симулятор: два заряда и их поле -->
+    <section class="card sim">
+      <h2>Лаборатория: два заряда</h2>
+      <p class="muted">Перетаскивай заряды пальцем. Серые линии — силовые линии поля, жёлтые стрелки — силы Кулона. Красный заряд положительный, синий — отрицательный.</p>
+      <canvas id="esCanvas" aria-label="Два заряда, их силовые линии и силы взаимодействия"></canvas>
+      <div class="gauges">
+        <div class="g i"><span>Сила F</span><b id="gF">0</b><small>Н</small></div>
+        <div class="g"><span>Расстояние r</span><b id="gR">0</b><small>см</small></div>
+        <div class="g"><span>Взаимодействие</span><b id="gK" style="font-size:.95rem">—</b></div>
+      </div>
+      <label class="sl"><div class="sl-top"><span>Заряд q₁</span><output id="oQ1">+3 мкКл</output></div>
+        <input type="range" id="sQ1" min="-5" max="5" step="1" value="3"></label>
+      <label class="sl"><div class="sl-top"><span>Заряд q₂</span><output id="oQ2">−2 мкКл</output></div>
+        <input type="range" id="sQ2" min="-5" max="5" step="1" value="-2"></label>
+      <p class="sim-tip" id="simTip">Сделай оба заряда одного знака — стрелки сил развернутся: одноимённые заряды отталкиваются.</p>
+
+      <div class="plot-head"><h3>Живой график F(r)</h3><button class="linkbtn" id="plotClear" type="button">Очистить</button></div>
+      <canvas id="plotCanvas" aria-label="График зависимости силы от расстояния"></canvas>
+      <div class="plot-foot">
+        <p class="plot-note" id="plotNote">Тащи заряд: точка поползёт по кривой. Увеличишь расстояние в 2 раза — сила уменьшится в 4 раза.</p>
+      </div>
+    </section>
+
+    <!-- Ссылка на документ с теорией -->
+    <a class="card theory" href="teoriya-es.docx" download="Теория_электростатика.docx">
+      <span class="theory-ic">W</span>
+      <span class="theory-tx"><b>Скачать теорию с примерами</b><small>Word, 7 страниц: формулы, разборы, рисунки полей</small></span>
+      <span class="theory-arr">↓</span>
+    </a>
+
+    <details class="card sheet">
+      <summary>Шпаргалка формул</summary>
+      <table>
+        <tr><td>Закон Кулона</td><td>F = k·|q₁|·|q₂| / r²</td></tr>
+        <tr><td>Напряжённость поля</td><td>E = F / q</td></tr>
+        <tr><td>Поле точечного заряда</td><td>E = k·|q| / r²</td></tr>
+        <tr><td>Работа поля</td><td>A = q·U</td></tr>
+        <tr><td>Однородное поле</td><td>U = E·d</td></tr>
+        <tr><td>Потенциал точечного заряда</td><td>φ = k·q / r</td></tr>
+        <tr><td>Ёмкость</td><td>C = q / U</td></tr>
+        <tr><td>Плоский конденсатор</td><td>C = ε·ε₀·S / d</td></tr>
+        <tr><td>Энергия конденсатора</td><td>W = C·U² / 2</td></tr>
+        <tr><td>Конденсаторы параллельно</td><td>C = C₁ + C₂</td></tr>
+        <tr><td>Конденсаторы последовательно</td><td>1/C = 1/C₁ + 1/C₂</td></tr>
+      </table>
+      <p class="fmt">k = 9·10⁹ Н·м²/Кл², ε₀ = 8,85·10⁻¹² Ф/м, e = 1,6·10⁻¹⁹ Кл, mₑ = 9,1·10⁻³¹ кг. В среде сила Кулона в ε раз меньше.</p>
+      <ul class="rules">
+        <li>мкКл = 10⁻⁶ Кл, нКл = 10⁻⁹ Кл; мкФ = 10⁻⁶ Ф, пФ = 10⁻¹² Ф.</li>
+        <li>Расстояние в метрах: см ÷ 100, мм ÷ 1000; площадь: см² ÷ 10⁴. В законе Кулона r в квадрате — переводи до возведения!</li>
+        <li>Звёзды: 3 за чистое решение, −1 за подсказку, −1 за ошибку, 1 если открыл решение.</li>
+      </ul>
+    </details>
+
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="all" type="button">Все</button>
+      <button class="chip" data-f="coul" type="button">Закон Кулона и поле</button>
+      <button class="chip" data-f="pot" type="button">Потенциал и работа</button>
+      <button class="chip" data-f="cap" type="button">Конденсаторы</button>
+      <button class="chip" data-f="todo" type="button">Нерешённые</button>
+    </div>
+
+    <div id="tasks"></div>
+  </div>
+
+  <!-- ================= Вкладка «Тренажёр» ================= -->
+  <div id="view-train" class="view" hidden>
+    <section class="card">
+      <h2>Тренажёр</h2>
+      <p class="muted">Бесконечные задачи: каждый раз новые числа. Звёзды здесь не начисляются, зато можно тренироваться сколько угодно.</p>
+      <div class="filters" id="trainTopics">
+        <button class="chip on" data-f="all" type="button">Все темы</button>
+        <button class="chip" data-f="coul" type="button">Закон Кулона и поле</button>
+        <button class="chip" data-f="pot" type="button">Потенциал и работа</button>
+        <button class="chip" data-f="cap" type="button">Конденсаторы</button>
+      </div>
+      <div class="mini-stats">
+        <div><b id="trOk">0</b><span>верно с первого раза</span></div>
+        <div><b id="trTotal">0</b><span>всего решено</span></div>
+        <div><b id="trStreak">0</b><span>серия</span></div>
+      </div>
+    </section>
+    <div id="trainBox"></div>
+  </div>
+
+  <!-- ================= Вкладка «Контрольная» ================= -->
+  <div id="view-exam" class="view" hidden>
+    <section class="card" id="examStart">
+      <h2>Контрольная работа</h2>
+      <p class="muted">Проверь себя как на настоящей контрольной.</p>
+      <ul class="exam-rules">
+        <li>10 случайных задач по всем темам</li>
+        <li>20 минут, таймер вверху экрана</li>
+        <li>Без подсказок и решений, ответы проверяются в конце</li>
+        <li>Оценка: 9–10 верных — «5», 7–8 — «4», 5–6 — «3», меньше — «2»</li>
+      </ul>
+      <button class="bigbtn" id="examGo" type="button">Начать контрольную</button>
+      <p class="muted" id="examBest"></p>
+    </section>
+    <div id="examRun" hidden>
+      <div id="examList"></div>
+      <button class="bigbtn" id="examSubmit" type="button">Сдать работу</button>
+    </div>
+    <div id="examResult" hidden></div>
+  </div>
+
+  <footer>
+    Ответ засчитывается, если он отличается от точного не больше чем на 3%.<br>
+    Ещё тренажёры: <a href="https://dreadzz322.github.io/mkt-zadachi/">МКТ</a> · <a href="https://dreadzz322.github.io/postoyannyj-tok-zadachi/">Постоянный ток</a>
+  </footer>
+</main>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2>Все задачи решены!</h2>
+    <p class="muted" id="mRank"></p>
+    <div class="big-stars" id="mStars"></div>
+    <p class="muted" id="mBest"></p>
+    <div class="btns">
+      <button type="button" class="main" id="mClose">Ура!</button>
+      <button type="button" id="mAgain">Пройти заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Общие помощники =================
+const K_C = 9e9, EPS0 = 8.85e-12, E_CH = 1.6e-19, ME = 9.1e-31;
+const TOPICS = { coul: "Закон Кулона и поле", pot: "Потенциал и работа", cap: "Конденсаторы" };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ri = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Степень десяти надстрочными цифрами: 19 → ¹⁹
+const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+const sup = n => String(n).split("").map(c => SUP[c]).join("");
+function sci(x, d = 2) {
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let m = (x / Math.pow(10, e)).toFixed(d);
+  if (Math.abs(+m) >= 10) { e++; m = (x / Math.pow(10, e)).toFixed(d); }
+  return m.replace(".", ",") + "·10" + sup(e);
+}
+// Красивая запись числа: большие и маленькие — со степенью, остальные — 3 значащие цифры
+function fmt(x) {
+  const a = Math.abs(x);
+  if (a === 0) return "0";
+  if (a >= 1e5 || a < 1e-4) return sci(x);
+  const s = a >= 100 ? String(Math.round(x)) : String(Number(x.toPrecision(3)));
+  return s.replace(".", ",").replace("-", "−");
+}
+
+// Превращает ввод вроде «6,25·10^18», «6.25*10^18», «6,25e18» в число
+function parseAnswer(raw) {
+  let s = raw.trim().replace(/\s+/g, "").replace(/,/g, ".")
+    .replace(/[−–]/g, "-")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => "0123456789-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻".indexOf(c)]);
+  s = s.replace(/[·*×x]10\^?\(?([+-]?\d+)\)?$/i, "e$1");
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
+  return parseFloat(s);
+}
+function checkNumber(t, raw) {
+  const v = parseAnswer(raw);
+  if (isNaN(v)) return { ok: false, bad: true, text: "Не понял число. Пример записи: 6,25e18" };
+  if (Math.abs(v - t.answer) / Math.abs(t.answer) <= 0.03) return { ok: true };
+  const ratio = Math.log10(Math.abs(v / t.answer));
+  return { ok: false, text: Math.abs(ratio - Math.round(ratio)) < 0.02 && Math.round(ratio) !== 0
+    ? "Почти: цифры верные, но ошибка в степени десяти. Проверь перевод единиц (мкКл, нКл, см, мкФ)."
+    : "Пока неверно. Попробуй ещё или открой подсказку." };
+}
+
+// ================= Рисунок: два заряда и точка M посередине (SVG) =================
+function dipoleSVG(l1, l2, d, s1 = "+", s2 = "−") {
+  const col = s => s === "+" ? "#ef4444" : "#3b82f6";
+  return `<svg viewBox="0 0 260 96" role="img" aria-label="Два заряда и точка посередине">
+    <line x1="40" y1="48" x2="220" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
+    <circle cx="40" cy="48" r="15" fill="${col(s1)}"/><text x="40" y="54" font-size="17" font-weight="900" fill="#fff" text-anchor="middle">${s1}</text>
+    <circle cx="220" cy="48" r="15" fill="${col(s2)}"/><text x="220" y="54" font-size="17" font-weight="900" fill="#fff" text-anchor="middle">${s2}</text>
+    <circle cx="130" cy="48" r="4" fill="currentColor"/><text x="130" y="38" font-size="13" font-weight="800" fill="currentColor" text-anchor="middle">M</text>
+    <text x="40" y="20" font-size="12" fill="currentColor" text-anchor="middle">${l1}</text>
+    <text x="220" y="20" font-size="12" fill="currentColor" text-anchor="middle">${l2}</text>
+    <text x="130" y="86" font-size="12" fill="currentColor" text-anchor="middle">${d}</text></svg>`;
+}
+
+// ================= Основные 13 задач (за них звёзды) =================
+const TASKS = [
+  { topic: "coul", title: "Закон Кулона",
+    cond: "Два точечных заряда 2 мкКл и 3 мкКл находятся на расстоянии 30 см. Найди силу их взаимодействия.",
+    answer: 0.6, unit: "Н",
+    hint: "F = k·q₁·q₂ / r². Переведи мкКл в Кл (×10⁻⁶) и сантиметры в метры.",
+    sol: ["q₁ = 2·10⁻⁶ Кл, q₂ = 3·10⁻⁶ Кл, r = 0,3 м", "F = 9·10⁹ · 2·10⁻⁶ · 3·10⁻⁶ / 0,3² = 0,054 / 0,09 = <b>0,6 Н</b>"] },
+  { topic: "coul", title: "Как изменится сила?",
+    cond: "Расстояние между двумя точечными зарядами уменьшили в 2 раза. Как изменилась сила их взаимодействия?",
+    options: ["Увеличилась в 2 раза", "Увеличилась в 4 раза", "Уменьшилась в 4 раза", "Не изменилась"], correct: 1,
+    hint: "В законе Кулона расстояние стоит в квадрате в знаменателе.",
+    sol: ["F ~ 1/r². Если r уменьшить в 2 раза, r² уменьшится в 4 раза.", "Значит сила <b>увеличилась в 4 раза</b>."] },
+  { topic: "coul", title: "Поле точечного заряда",
+    cond: "Найди напряжённость поля точечного заряда 4 нКл на расстоянии 20 см от него.",
+    answer: 900, unit: "Н/Кл",
+    hint: "E = k·q / r². нКл = 10⁻⁹ Кл, 20 см = 0,2 м.",
+    sol: ["E = 9·10⁹ · 4·10⁻⁹ / 0,2² = 36 / 0,04 = <b>900 Н/Кл</b>", "Н/Кл — то же самое, что В/м."] },
+  { topic: "coul", title: "Сила со стороны поля",
+    cond: "Заряд 3 мкКл находится в электрическом поле напряжённостью 4 кН/Кл. Какая сила на него действует?",
+    answer: 0.012, unit: "Н",
+    hint: "По определению напряжённости F = q·E. кН/Кл = 1000 Н/Кл.",
+    sol: ["F = q·E = 3·10⁻⁶ · 4000 = <b>0,012 Н</b>"] },
+  { topic: "coul", title: "Поле двух зарядов",
+    cond: "Заряды +4 нКл и −4 нКл находятся на расстоянии 20 см. Найди напряжённость поля в точке M посередине между ними.",
+    svg: () => dipoleSVG("+4 нКл", "−4 нКл", "20 см"),
+    answer: 7200, unit: "Н/Кл",
+    hint: "Найди поле каждого заряда в точке M (r = 10 см). Подумай, куда направлены оба вектора: от «+» и к «−».",
+    sol: ["От каждого заряда: E₁ = E₂ = 9·10⁹ · 4·10⁻⁹ / 0,1² = 3600 Н/Кл", "Оба вектора направлены в одну сторону — от «+» к «−», поэтому складываются:", "E = E₁ + E₂ = <b>7200 Н/Кл</b>"] },
+  { topic: "pot", title: "Работа поля",
+    cond: "Какую работу совершает электрическое поле, перемещая заряд 2 мкКл между точками с напряжением 500 В? Ответ дай в миллиджоулях.",
+    answer: 1, unit: "мДж",
+    hint: "A = q·U. 1 мДж = 10⁻³ Дж.",
+    sol: ["A = q·U = 2·10⁻⁶ · 500 = 10⁻³ Дж = <b>1 мДж</b>"] },
+  { topic: "pot", title: "Однородное поле",
+    cond: "Напряжённость однородного поля 200 В/м. Найди напряжение между двумя точками на одной силовой линии на расстоянии 5 см.",
+    answer: 10, unit: "В",
+    hint: "В однородном поле U = E·d, расстояние в метрах.",
+    sol: ["U = E·d = 200 · 0,05 = <b>10 В</b>"] },
+  { topic: "pot", title: "Разгон электрона",
+    cond: "Электрон, сначала покоившийся, разогнали напряжением 100 В. Какую скорость он приобрёл? Масса электрона 9,1·10⁻³¹ кг.",
+    answer: 5.93e6, unit: "м/с",
+    hint: "Работа поля переходит в кинетическую энергию: e·U = m·v²/2.",
+    sol: ["v = √(2eU / m) = √(2 · 1,6·10⁻¹⁹ · 100 / 9,1·10⁻³¹)", "v = √(3,52·10¹³) ≈ <b>5,93·10⁶ м/с</b> — это 2% скорости света!"] },
+  { topic: "pot", title: "Потенциал",
+    cond: "Найди потенциал поля точечного заряда 5 нКл на расстоянии 15 см от него.",
+    answer: 300, unit: "В",
+    hint: "φ = k·q / r (здесь r не в квадрате!).",
+    sol: ["φ = 9·10⁹ · 5·10⁻⁹ / 0,15 = 45 / 0,15 = <b>300 В</b>"] },
+  { topic: "cap", title: "Заряд конденсатора",
+    cond: "Конденсатор ёмкостью 20 мкФ зарядили до напряжения 50 В. Какой заряд на нём? Ответ дай в милликулонах.",
+    answer: 1, unit: "мКл",
+    hint: "q = C·U. мкФ = 10⁻⁶ Ф, мКл = 10⁻³ Кл.",
+    sol: ["q = C·U = 20·10⁻⁶ · 50 = 10⁻³ Кл = <b>1 мКл</b>"] },
+  { topic: "cap", title: "Плоский конденсатор",
+    cond: "Площадь каждой пластины плоского воздушного конденсатора 100 см², расстояние между ними 1 мм. Найди ёмкость в пикофарадах.",
+    answer: 88.5, unit: "пФ",
+    hint: "C = ε·ε₀·S / d, для воздуха ε = 1. S = 100 см² = 0,01 м², d = 0,001 м.",
+    sol: ["C = 8,85·10⁻¹² · 0,01 / 0,001 = 8,85·10⁻¹¹ Ф", "C ≈ <b>88,5 пФ</b>"] },
+  { topic: "cap", title: "Энергия конденсатора",
+    cond: "Конденсатор ёмкостью 10 мкФ заряжен до напряжения 200 В. Какую энергию он запасает?",
+    answer: 0.2, unit: "Дж",
+    hint: "W = C·U² / 2.",
+    sol: ["W = 10·10⁻⁶ · 200² / 2 = 10⁻⁵ · 40 000 / 2 = <b>0,2 Дж</b>"] },
+  { topic: "cap", title: "Соединение конденсаторов",
+    cond: "Конденсаторы 3 мкФ и 6 мкФ соединены последовательно. Найди их общую ёмкость.",
+    answer: 2, unit: "мкФ",
+    hint: "Последовательно: 1/C = 1/C₁ + 1/C₂, для двух: C = C₁·C₂ / (C₁ + C₂). Как у параллельных резисторов!",
+    sol: ["C = 3 · 6 / (3 + 6) = 18 / 9 = <b>2 мкФ</b>", "При последовательном соединении общая ёмкость меньше самой маленькой."] }
+];
+
+// ================= Генераторы случайных задач =================
+const QU = { "мкКл": [1e-6, "⁻⁶"], "нКл": [1e-9, "⁻⁹"] };
+const CONCEPT = [
+  { cond: "Расстояние между двумя точечными зарядами увеличили в 3 раза. Как изменилась сила их взаимодействия?",
+    options: ["Уменьшилась в 3 раза", "Уменьшилась в 9 раз", "Увеличилась в 9 раз", "Не изменилась"], correct: 1,
+    hint: "F ~ 1/r².", sol: ["r увеличили в 3 раза → r² в 9 раз, значит сила <b>уменьшилась в 9 раз</b>."] },
+  { cond: "Каждый из двух зарядов увеличили в 2 раза, расстояние не меняли. Как изменилась сила взаимодействия?",
+    options: ["Увеличилась в 2 раза", "Увеличилась в 4 раза", "Не изменилась", "Уменьшилась в 4 раза"], correct: 1,
+    hint: "F ~ q₁·q₂.", sol: ["Произведение q₁·q₂ выросло в 2·2 = 4 раза, значит сила <b>увеличилась в 4 раза</b>."] },
+  { cond: "Один заряд увеличили в 3 раза, и расстояние между зарядами тоже увеличили в 3 раза. Как изменилась сила?",
+    options: ["Увеличилась в 3 раза", "Уменьшилась в 3 раза", "Не изменилась", "Уменьшилась в 9 раз"], correct: 1,
+    hint: "Числитель вырос в 3 раза, а знаменатель r² — в 9 раз.", sol: ["F ~ q / r²: 3 / 9 = 1/3, значит сила <b>уменьшилась в 3 раза</b>."] },
+  { cond: "Два заряда перенесли из воздуха в воду (ε = 81), расстояние не меняли. Как изменилась сила их взаимодействия?",
+    options: ["Увеличилась в 81 раз", "Уменьшилась в 81 раз", "Уменьшилась в 9 раз", "Не изменилась"], correct: 1,
+    hint: "В среде F = k·q₁·q₂ / (ε·r²).", sol: ["Диэлектрик ослабляет поле в ε раз, значит сила <b>уменьшилась в 81 раз</b>."] },
+  { cond: "Куда направлены силовые линии поля положительного точечного заряда?",
+    options: ["К заряду", "От заряда", "По окружностям вокруг заряда"], correct: 1,
+    hint: "Силовая линия показывает, куда полетел бы маленький положительный заряд.", sol: ["Положительный пробный заряд отталкивается, поэтому линии направлены <b>от заряда</b>.", "У отрицательного заряда — наоборот, к заряду."] },
+  { cond: "Расстояние от точечного заряда до точки увеличили в 2 раза. Как изменилась напряжённость поля в этой точке?",
+    options: ["Уменьшилась в 2 раза", "Уменьшилась в 4 раза", "Не изменилась", "Увеличилась в 4 раза"], correct: 1,
+    hint: "E = k·q / r².", sol: ["E ~ 1/r², значит напряжённость <b>уменьшилась в 4 раза</b>."] },
+  { cond: "Расстояние между пластинами плоского конденсатора уменьшили в 2 раза. Как изменилась его ёмкость?",
+    options: ["Увеличилась в 2 раза", "Уменьшилась в 2 раза", "Увеличилась в 4 раза", "Не изменилась"], correct: 0,
+    hint: "C = ε·ε₀·S / d.", sol: ["C ~ 1/d, значит ёмкость <b>увеличилась в 2 раза</b>."] }
+];
+const CPAIR = [[3, 6], [2, 2], [4, 4], [6, 12], [10, 15], [2, 8], [1, 4], [5, 20], [20, 30], [4, 12]];
+const DIEL = [[1, "воздушного"], [2, "парафинового"], [7, "слюдяного"]];
+const GEN = [
+  { topic: "coul", title: "Закон Кулона", make() {
+    const u = pick(["мкКл", "нКл"]), [m, e] = QU[u], q1 = pick([1, 2, 3, 4, 5, 6, 8]), q2 = pick([1, 2, 3, 4, 5, 6, 8]);
+    const r = pick(u === "мкКл" ? [10, 20, 30, 50, 100] : [1, 2, 3, 5, 10]), F = K_C * q1 * m * q2 * m / Math.pow(r / 100, 2);
+    return { cond: `Два точечных заряда ${q1} ${u} и ${q2} ${u} находятся на расстоянии ${r} см. Найди силу их взаимодействия.`, answer: F, unit: "Н",
+      hint: `F = k·q₁·q₂ / r². ${u} = 10${e} Кл, расстояние в метрах.`,
+      sol: [`q₁ = ${q1}·10${e} Кл, q₂ = ${q2}·10${e} Кл, r = ${fmt(r / 100)} м`, `F = 9·10⁹ · ${q1}·10${e} · ${q2}·10${e} / ${fmt(r / 100)}² ≈ <b>${fmt(F)} Н</b>`] };
+  } },
+  { topic: "coul", title: "Подумай и выбери", make() { const c = pick(CONCEPT); return Object.assign({}, c, { sol: c.sol.slice() }); } },
+  { topic: "coul", title: "Поле точечного заряда", make() {
+    const q = pick([1, 2, 3, 4, 5, 6, 8, 10]), r = pick([3, 5, 10, 15, 20, 30]), E = K_C * q * 1e-9 / Math.pow(r / 100, 2);
+    return { cond: `Найди напряжённость поля точечного заряда ${q} нКл на расстоянии ${r} см от него.`, answer: E, unit: "Н/Кл",
+      hint: "E = k·q / r², нКл = 10⁻⁹ Кл, r в метрах.",
+      sol: [`E = 9·10⁹ · ${q}·10⁻⁹ / ${fmt(r / 100)}² ≈ <b>${fmt(E)} Н/Кл</b>`] };
+  } },
+  { topic: "coul", title: "Сила со стороны поля", make() {
+    const q = pick([1, 2, 3, 5, 10]), E = pick([0.5, 1, 2, 4, 5, 10]), F = q * 1e-6 * E * 1e3;
+    if (Math.random() < 0.5) return { cond: `Заряд ${q} мкКл находится в поле напряжённостью ${fmt(E)} кН/Кл. Какая сила на него действует?`, answer: F, unit: "Н",
+      hint: "F = q·E. мкКл = 10⁻⁶ Кл, кН/Кл = 1000 Н/Кл.", sol: [`F = q·E = ${q}·10⁻⁶ · ${fmt(E * 1000)} = <b>${fmt(F)} Н</b>`] };
+    return { cond: `На заряд ${q} мкКл в электрическом поле действует сила ${fmt(F)} Н. Найди напряжённость поля.`, answer: E * 1000, unit: "Н/Кл",
+      hint: "E = F / q.", sol: [`E = F / q = ${fmt(F)} / ${q}·10⁻⁶ = <b>${fmt(E * 1000)} Н/Кл</b>`] };
+  } },
+  { topic: "coul", title: "Поле двух зарядов", make() {
+    const a = pick([1, 2, 3, 4, 5, 6, 8]), b = pick([1, 2, 3, 4, 5, 6, 8]), d = pick([4, 6, 10, 20]);
+    const r = d / 200, E1 = K_C * a * 1e-9 / (r * r), E2 = K_C * b * 1e-9 / (r * r);
+    return { cond: `Заряды +${a} нКл и −${b} нКл находятся на расстоянии ${d} см. Найди напряжённость поля в точке M посередине между ними.`,
+      svg: () => dipoleSVG(`+${a} нКл`, `−${b} нКл`, `${d} см`), answer: E1 + E2, unit: "Н/Кл",
+      hint: `Расстояние от каждого заряда до M — ${d / 2} см. Оба вектора направлены от «+» к «−», поэтому складываются.`,
+      sol: [`E₁ = 9·10⁹ · ${a}·10⁻⁹ / ${fmt(r)}² = ${fmt(E1)} Н/Кл`, `E₂ = 9·10⁹ · ${b}·10⁻⁹ / ${fmt(r)}² = ${fmt(E2)} Н/Кл`, `E = E₁ + E₂ ≈ <b>${fmt(E1 + E2)} Н/Кл</b>`] };
+  } },
+  { topic: "pot", title: "Работа поля", make() {
+    const q = pick([1, 2, 4, 5, 10, 20]), U = pick([50, 100, 200, 250, 500, 1000]), A = q * 1e-6 * U;
+    if (Math.random() < 0.6) return { cond: `Какую работу совершает поле, перемещая заряд ${q} мкКл между точками с напряжением ${U} В? Ответ дай в миллиджоулях.`, answer: A * 1000, unit: "мДж",
+      hint: "A = q·U, 1 мДж = 10⁻³ Дж.", sol: [`A = ${q}·10⁻⁶ · ${U} = ${fmt(A)} Дж = <b>${fmt(A * 1000)} мДж</b>`] };
+    return { cond: `При перемещении заряда ${q} мкКл поле совершило работу ${fmt(A * 1000)} мДж. Найди напряжение между точками.`, answer: U, unit: "В",
+      hint: "U = A / q. Не забудь перевести мДж и мкКл.", sol: [`U = A / q = ${fmt(A)} / ${q}·10⁻⁶ = <b>${U} В</b>`] };
+  } },
+  { topic: "pot", title: "Однородное поле", make() {
+    const E = pick([100, 200, 500, 1000, 2000, 5000]), dmm = pick([1, 2, 4, 5, 10, 20, 50]), U = E * dmm / 1000;
+    if (Math.random() < 0.6) return { cond: `Напряжённость однородного поля ${E} В/м. Найди напряжение между точками на одной силовой линии на расстоянии ${dmm} мм.`, answer: U, unit: "В",
+      hint: "U = E·d, d в метрах.", sol: [`U = E·d = ${E} · ${fmt(dmm / 1000)} = <b>${fmt(U)} В</b>`] };
+    return { cond: `Между пластинами на расстоянии ${dmm} мм напряжение ${fmt(U)} В. Найди напряжённость поля (поле однородное).`, answer: E, unit: "В/м",
+      hint: "E = U / d, d в метрах.", sol: [`E = U / d = ${fmt(U)} / ${fmt(dmm / 1000)} = <b>${E} В/м</b>`] };
+  } },
+  { topic: "pot", title: "Разгон электрона", make() {
+    const U = pick([25, 50, 100, 200, 400, 1000]), v = Math.sqrt(2 * E_CH * U / ME);
+    return { cond: `Электрон, сначала покоившийся, разогнали напряжением ${U} В. Какую скорость он приобрёл? Масса электрона 9,1·10⁻³¹ кг.`, answer: v, unit: "м/с",
+      hint: "e·U = m·v² / 2, значит v = √(2eU / m).",
+      sol: [`v = √(2 · 1,6·10⁻¹⁹ · ${U} / 9,1·10⁻³¹) = √(${sci(v * v)})`, `v ≈ <b>${sci(v)} м/с</b>`] };
+  } },
+  { topic: "pot", title: "Потенциал", make() {
+    const q = pick([1, 2, 3, 4, 5, 6, 8, 10]), r = pick([3, 5, 9, 10, 15, 20, 30]), phi = K_C * q * 1e-9 / (r / 100);
+    return { cond: `Найди потенциал поля точечного заряда ${q} нКл на расстоянии ${r} см от него.`, answer: phi, unit: "В",
+      hint: "φ = k·q / r, r не в квадрате.", sol: [`φ = 9·10⁹ · ${q}·10⁻⁹ / ${fmt(r / 100)} ≈ <b>${fmt(phi)} В</b>`] };
+  } },
+  { topic: "cap", title: "Заряд и ёмкость", make() {
+    const C = pick([1, 2, 4.7, 10, 20, 47, 100]), U = pick([5, 10, 12, 50, 100, 200]), q = C * U, kind = pick(["q", "C", "U"]);
+    if (kind === "q") return { cond: `Конденсатор ёмкостью ${fmt(C)} мкФ зарядили до ${U} В. Какой заряд на нём (в мкКл)?`, answer: q, unit: "мкКл",
+      hint: "q = C·U. Если C в мкФ, заряд сразу получится в мкКл.", sol: [`q = C·U = ${fmt(C)} · ${U} = <b>${fmt(q)} мкКл</b>`] };
+    if (kind === "C") return { cond: `Конденсатору сообщили заряд ${fmt(q)} мкКл, напряжение на нём ${U} В. Найди ёмкость в мкФ.`, answer: C, unit: "мкФ",
+      hint: "C = q / U.", sol: [`C = q / U = ${fmt(q)} / ${U} = <b>${fmt(C)} мкФ</b>`] };
+    return { cond: `На конденсаторе ёмкостью ${fmt(C)} мкФ заряд ${fmt(q)} мкКл. Какое напряжение между обкладками?`, answer: U, unit: "В",
+      hint: "U = q / C.", sol: [`U = q / C = ${fmt(q)} / ${fmt(C)} = <b>${U} В</b>`] };
+  } },
+  { topic: "cap", title: "Плоский конденсатор", make() {
+    const S = pick([20, 50, 100, 200, 400]), d = pick([0.5, 1, 2]), [eps, name] = pick(DIEL), C = EPS0 * eps * (S / 1e4) / (d / 1000) * 1e12;
+    return { cond: `Площадь каждой пластины ${name} конденсатора ${S} см², расстояние между ними ${fmt(d)} мм, диэлектрическая проницаемость ε = ${eps}. Найди ёмкость в пикофарадах.`,
+      answer: C, unit: "пФ", hint: "C = ε·ε₀·S / d. см² → м²: ÷10⁴; мм → м: ÷1000; Ф → пФ: ×10¹².",
+      sol: [`S = ${fmt(S / 1e4)} м², d = ${fmt(d / 1000)} м`, `C = ${eps} · 8,85·10⁻¹² · ${fmt(S / 1e4)} / ${fmt(d / 1000)} ≈ <b>${fmt(C)} пФ</b>`] };
+  } },
+  { topic: "cap", title: "Энергия конденсатора", make() {
+    const C = pick([1, 2, 5, 10, 20, 50, 100]), U = pick([10, 20, 50, 100, 200, 300]), W = C * 1e-6 * U * U / 2;
+    return { cond: `Конденсатор ёмкостью ${C} мкФ заряжен до напряжения ${U} В. Какую энергию он запасает?`, answer: W, unit: "Дж",
+      hint: "W = C·U² / 2, ёмкость в фарадах.", sol: [`W = ${C}·10⁻⁶ · ${U}² / 2 ≈ <b>${fmt(W)} Дж</b>`] };
+  } },
+  { topic: "cap", title: "Соединение конденсаторов", make() {
+    const [C1, C2] = pick(CPAIR);
+    if (Math.random() < 0.5) return { cond: `Конденсаторы ${C1} мкФ и ${C2} мкФ соединены последовательно. Найди их общую ёмкость.`, answer: C1 * C2 / (C1 + C2), unit: "мкФ",
+      hint: "Последовательно: C = C₁·C₂ / (C₁ + C₂).", sol: [`C = ${C1} · ${C2} / (${C1} + ${C2}) = <b>${fmt(C1 * C2 / (C1 + C2))} мкФ</b>`] };
+    return { cond: `Конденсаторы ${C1} мкФ и ${C2} мкФ соединены параллельно. Найди их общую ёмкость.`, answer: C1 + C2, unit: "мкФ",
+      hint: "Параллельно ёмкости складываются.", sol: [`C = C₁ + C₂ = ${C1} + ${C2} = <b>${C1 + C2} мкФ</b>`] };
+  } }
+];
+function genTask(i) { const g = GEN[i]; return Object.assign({ topic: g.topic, title: g.title, gen: i }, g.make()); }
+
+// ================= Сохранение прогресса =================
+const KEY = "es-v1";
+function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ? Object.assign(def, v) : def; } catch (e) { return def; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+const state = load(KEY, { stars: {}, streak: 0, best: 0 });
+const saveState = () => save(KEY, state);
+
+const wrong = {}, usedHint = {}, usedSol = {};
+const MAX_STARS = TASKS.length * 3;
+const RANKS = [
+  [0, "Пробный заряд"], [6, "Электрон"], [13, "Силовая линия"],
+  [21, "Конденсатор"], [30, "Шарль Кулон"], [37, "Майкл Фарадей"]
+];
+const totalStars = () => Object.values(state.stars).reduce((a, b) => a + b, 0);
+const solvedCount = () => Object.keys(state.stars).length;
+function rankFor(stars) { let k = 0; RANKS.forEach((r, i) => { if (stars >= r[0]) k = i; }); return k; }
+function potential(i) {
+  if (usedSol[i]) return 1;
+  let s = 3;
+  if (usedHint[i]) s--;
+  if (wrong[i]) s--;
+  return Math.max(1, s);
+}
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+const $ = id => document.getElementById(id);
+
+// ================= Шапка и прогресс =================
+function updateHeader() {
+  const st = totalStars(), n = solvedCount();
+  $("stStars").textContent = st;
+  $("stStreak").textContent = state.streak;
+  $("stBest").textContent = state.best;
+  $("stickyStars").textContent = "★ " + st;
+  $("barFill").style.width = (n / TASKS.length * 100) + "%";
+  $("progressText").textContent = n === TASKS.length ? "Все " + TASKS.length + " решены!" : "Решено " + n + " из " + TASKS.length;
+  const k = rankFor(st), next = RANKS[k + 1];
+  $("rankName").textContent = RANKS[k][1];
+  $("rankNext").textContent = next ? "до «" + next[1] + "»: " + (next[0] - st) + " ★" : "высшее звание";
+  $("rankFill").style.width = (next ? (st - RANKS[k][0]) / (next[0] - RANKS[k][0]) * 100 : 100) + "%";
+}
+
+// ================= Всплывающие сообщения и конфетти =================
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2300);
+  setTimeout(() => t.remove(), 2800);
+}
+const cf = $("confetti"), cx = cf.getContext("2d");
+let parts = [], cfRunning = false;
+const CF_COLORS = ["#7c3aed", "#ec4899", "#2563eb", "#ef4444", "#fde047", "#22d3ee"];
+function sizeConfetti() {
+  const d = devicePixelRatio || 1;
+  cf.width = innerWidth * d; cf.height = innerHeight * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+function burst(x, y, n = 70) {
+  if (reduced) return;
+  for (let k = 0; k < n; k++) {
+    parts.push({ x, y, vx: (Math.random() - .5) * 10, vy: -Math.random() * 10 - 3,
+      s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: CF_COLORS[k % CF_COLORS.length], life: 80 + Math.random() * 50 });
+  }
+  if (!cfRunning) { cfRunning = true; requestAnimationFrame(cfTick); }
+}
+function burstAt(el, n) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, Math.max(40, r.top + 40), n); }
+function cfTick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => {
+    p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.globalAlpha = Math.min(1, p.life / 30); cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 30);
+  if (parts.length) requestAnimationFrame(cfTick);
+  else { cfRunning = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+addEventListener("resize", sizeConfetti);
+sizeConfetti();
+function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+// ================= Карточка задачи (общая для всех вкладок) =================
+function taskBody(t) {
+  return `<p class="cond">${t.cond}</p>
+    ${t.svg ? `<div class="graph">${t.svg()}</div>` : ""}
+    ${t.options
+      ? `<div class="opts">${t.options.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join("")}</div>`
+      : `<div class="row"><input type="text" inputmode="text" autocomplete="off" placeholder="Твой ответ"><span class="unit">${t.unit}</span></div>
+         <p class="fmt">Можно писать так: 0,25 или 6,25e18 или 6,25·10^18</p>`}`;
+}
+const solHTML = t => t.sol.map(p => "<p>" + p + "</p>").join("");
+
+// Карточка с проверкой, подсказкой и решением. cb: onCorrect, onWrong, onHint, onSol, extraBtn
+function buildCard(t, num, cb, headRight = "") {
+  const el = document.createElement("section");
+  el.className = "card task " + t.topic;
+  el.dataset.topic = t.topic;
+  el.innerHTML = `
+    <div class="task-top"><span class="tag">${TOPICS[t.topic]}</span>${headRight}</div>
+    <h2>${num ? num + ". " : ""}${t.title}</h2>
+    ${taskBody(t)}
+    <div class="btns">
+      ${t.options ? "" : `<button type="button" class="main" data-a="check">Проверить</button>`}
+      <button type="button" data-a="hint">Подсказка${cb.hintCost ? " <small>−1★</small>" : ""}</button>
+      <button type="button" data-a="sol">Решение</button>
+      ${cb.extraBtn || ""}
+    </div>
+    <div class="msg"></div>
+    <div class="hint">${t.hint}</div>
+    <div class="sol">${solHTML(t)}</div>`;
+  const input = el.querySelector("input"), msg = el.querySelector(".msg");
+  const good = () => { msg.className = "msg ok"; cb.onCorrect(el, msg); };
+  const bad = text => { msg.className = "msg bad"; msg.textContent = text; vibrate(90); shake(el); cb.onWrong(el, msg); };
+  if (t.options) {
+    el.querySelectorAll(".opts button").forEach(b => {
+      b.onclick = () => {
+        if (+b.dataset.k === t.correct) {
+          el.querySelectorAll(".opts button").forEach(x => x.classList.remove("wrong"));
+          b.classList.add("right"); good();
+        } else { b.classList.add("wrong"); bad("Нет, попробуй другой вариант или открой подсказку."); }
+      };
+    });
+  } else {
+    const check = () => {
+      const r = checkNumber(t, input.value);
+      if (r.ok) good();
+      else if (r.bad) { msg.className = "msg bad"; msg.textContent = r.text; }
+      else bad(r.text);
+    };
+    el.querySelector('[data-a="check"]').onclick = check;
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  }
+  el.querySelector('[data-a="hint"]').onclick = () => {
+    const h = el.querySelector(".hint");
+    h.classList.toggle("show");
+    if (h.classList.contains("show") && cb.onHint) cb.onHint();
+  };
+  el.querySelector('[data-a="sol"]').onclick = () => {
+    const s = el.querySelector(".sol");
+    s.classList.toggle("show");
+    if (s.classList.contains("show") && cb.onSol) cb.onSol();
+  };
+  return el;
+}
+
+// ================= Вкладка «Задачи»: 13 задач со звёздами =================
+const cards = [];
+function renderStars(i, pop) {
+  const el = cards[i].querySelector(".stars");
+  const earned = state.stars[i];
+  const n = earned !== undefined ? earned : potential(i);
+  el.innerHTML = [0, 1, 2].map(k => `<span class="${k < n ? (earned !== undefined ? "on" : "pot") : "off"}">★</span>`).join("");
+  el.classList.remove("pop");
+  if (pop) { void el.offsetWidth; el.classList.add("pop"); }
+}
+TASKS.forEach((t, i) => {
+  const el = buildCard(t, i + 1, {
+    hintCost: true,
+    onCorrect(el, msg) {
+      if (state.stars[i] !== undefined) { msg.textContent = "Верно! (уже решено раньше)"; return; }
+      const rankBefore = rankFor(totalStars()), got = potential(i);
+      state.stars[i] = got;
+      state.streak++;
+      state.best = Math.max(state.best, state.streak);
+      saveState();
+      msg.textContent = ["", "Верно! +1 ★", "Верно! +2 ★", "Отлично! +3 ★"][got];
+      el.classList.add("solved");
+      renderStars(i, true);
+      updateHeader();
+      vibrate([20, 40, 20]);
+      burstAt(el, got === 3 ? 90 : 50);
+      if ([3, 5, 8, 13].includes(state.streak)) toast("Серия " + state.streak + " подряд! Заряд копится!");
+      const rankAfter = rankFor(totalStars());
+      if (rankAfter > rankBefore) setTimeout(() => toast("Новое звание: " + RANKS[rankAfter][1]), 600);
+      if (solvedCount() === TASKS.length) setTimeout(showFinal, 1200);
+      applyFilter();
+    },
+    onWrong() {
+      if (state.stars[i] === undefined) wrong[i] = (wrong[i] || 0) + 1;
+      if (state.streak) { state.streak = 0; saveState(); updateHeader(); }
+      renderStars(i);
+    },
+    onHint() { if (state.stars[i] === undefined) { usedHint[i] = true; renderStars(i); } },
+    onSol() { if (state.stars[i] === undefined) { usedSol[i] = true; renderStars(i); } }
+  }, `<span class="stars"></span>`);
+  if (state.stars[i] !== undefined) el.classList.add("solved");
+  el.style.animationDelay = Math.min(i, 6) * 0.05 + "s";
+  cards.push(el);
+  $("tasks").appendChild(el);
+  renderStars(i);
+});
+
+let filter = "all";
+function applyFilter() {
+  cards.forEach((el, i) => {
+    const show = filter === "all" || (filter === "todo" ? state.stars[i] === undefined : el.dataset.topic === filter);
+    el.classList.toggle("hidden", !show);
+  });
+}
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filter = b.dataset.f;
+  $("filters").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  applyFilter();
+});
+
+function showFinal() {
+  const st = totalStars();
+  $("mStars").textContent = "★ " + st + " из " + MAX_STARS;
+  $("mRank").textContent = "Твоё звание: " + RANKS[rankFor(st)][1];
+  $("mBest").textContent = "Лучшая серия: " + state.best + " подряд";
+  $("modal").classList.add("show");
+  burst(innerWidth / 2, innerHeight / 3, 160);
+}
+function resetAll() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+}
+$("mClose").onclick = () => $("modal").classList.remove("show");
+$("mAgain").onclick = resetAll;
+$("reset").onclick = () => { if (confirm("Сбросить все звёзды и начать заново?")) resetAll(); };
+updateHeader();
+
+// ================= Вкладка «Тренажёр» =================
+const TR_KEY = "es-train";
+const tr = load(TR_KEY, { ok: 0, total: 0, streak: 0 });
+let trTopic = "all", trLast = -1;
+function trStats() {
+  $("trOk").textContent = tr.ok; $("trTotal").textContent = tr.total; $("trStreak").textContent = tr.streak;
+  $("trRow").textContent = tr.ok + " из " + tr.total;
+}
+function nextTrain() {
+  let ids = GEN.map((g, i) => i).filter(i => trTopic === "all" || GEN[i].topic === trTopic);
+  if (ids.length > 1) ids = ids.filter(i => i !== trLast);
+  const gi = pick(ids); trLast = gi;
+  const t = genTask(gi);
+  let wrongOnce = false, sawSol = false, done = false;
+  const el = buildCard(t, 0, {
+    extraBtn: `<button type="button" class="next" data-a="next">Дальше →</button>`,
+    onCorrect(el, msg) {
+      if (done) { msg.textContent = "Верно!"; return; }
+      done = true;
+      const clean = !wrongOnce && !sawSol;
+      tr.total++;
+      if (clean) { tr.ok++; tr.streak++; } else tr.streak = 0;
+      save(TR_KEY, tr); trStats();
+      msg.textContent = clean ? "Верно с первого раза!" : "Верно!";
+      el.classList.add("solved");
+      el.querySelector('[data-a="next"]').classList.add("ready");
+      vibrate([20, 40, 20]);
+      burstAt(el, clean ? 60 : 30);
+      if (clean && [5, 10, 20, 30, 50].includes(tr.streak)) toast("Серия " + tr.streak + " в тренажёре!");
+    },
+    onWrong() { if (!done) { wrongOnce = true; if (tr.streak) { tr.streak = 0; save(TR_KEY, tr); trStats(); } } },
+    onSol() { sawSol = true; }
+  });
+  el.querySelector('[data-a="next"]').onclick = () => { nextTrain(); $("trainBox").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); };
+  $("trainBox").replaceChildren(el);
+}
+$("trainTopics").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  trTopic = b.dataset.f; trLast = -1;
+  $("trainTopics").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  nextTrain();
+});
+$("trReset").onclick = () => { if (confirm("Обнулить счёт тренажёра?")) { tr.ok = tr.total = tr.streak = 0; save(TR_KEY, tr); trStats(); } };
+trStats();
+nextTrain();
+
+// ================= Вкладка «Контрольная» =================
+const EX_KEY = "es-exam-best", EX_N = 10, EX_SEC = 20 * 60;
+const exBest = load(EX_KEY, { grade: 0, correct: 0, sec: 0, date: "" });
+let ex = null;
+const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+function showBest() {
+  $("examBest").textContent = exBest.grade
+    ? `Лучший результат: «${exBest.grade}», верно ${exBest.correct} из ${EX_N} за ${mmss(exBest.sec)} (${exBest.date}).`
+    : "Ты ещё не писал контрольную. Удачи!";
+}
+const gradeFor = c => c >= 9 ? 5 : c >= 7 ? 4 : c >= 5 ? 3 : 2;
+function examAnswered(i) {
+  const el = ex.els[i], t = ex.tasks[i];
+  return t.options ? el.querySelector(".opts .sel") !== null : el.querySelector("input").value.trim() !== "";
+}
+function examCount() { let n = 0; ex.tasks.forEach((t, i) => { if (examAnswered(i)) n++; }); $("exAns").textContent = n; return n; }
+function startExam() {
+  const ids = shuffle(GEN.map((g, i) => i)).slice(0, EX_N).sort((a, b) => a - b);
+  const tasks = ids.map(genTask);
+  const els = tasks.map((t, i) => {
+    const el = document.createElement("section");
+    el.className = "card task " + t.topic;
+    el.innerHTML = `<div class="task-top"><span class="tag">${TOPICS[t.topic]}</span><span class="muted" style="margin:0">${i + 1} из ${EX_N}</span></div>
+      <h2>${i + 1}. ${t.title}</h2>${taskBody(t)}`;
+    el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      el.querySelectorAll(".opts button").forEach(x => x.classList.toggle("sel", x === b)); examCount();
+    });
+    const inp = el.querySelector("input");
+    if (inp) inp.addEventListener("input", examCount);
+    return el;
+  });
+  ex = { tasks, els, left: EX_SEC, start: Date.now() };
+  $("examList").replaceChildren(...els);
+  $("examStart").hidden = true; $("examResult").hidden = true; $("examRun").hidden = false;
+  examCount();
+  tickExam();
+  ex.timer = setInterval(tickExam, 1000);
+  showRows();
+  scrollTop();
+}
+function tickExam() {
+  ex.left = EX_SEC - Math.floor((Date.now() - ex.start) / 1000);
+  if (ex.left <= 0) { ex.left = 0; $("exTime").textContent = "00:00"; finishExam(true); return; }
+  $("exTime").textContent = mmss(ex.left);
+  $("rowExam").classList.toggle("late", ex.left <= 60);
+}
+function finishExam(timeout) {
+  clearInterval(ex.timer);
+  const sec = Math.min(EX_SEC, Math.round((Date.now() - ex.start) / 1000));
+  let correct = 0;
+  const review = ex.tasks.map((t, i) => {
+    const el = ex.els[i];
+    let ok = false, yours = "нет ответа";
+    if (t.options) {
+      const s = el.querySelector(".opts .sel");
+      if (s) { yours = t.options[+s.dataset.k]; ok = +s.dataset.k === t.correct; }
+    } else {
+      const raw = el.querySelector("input").value.trim();
+      if (raw) { yours = raw + " " + t.unit; ok = checkNumber(t, raw).ok; }
+    }
+    if (ok) correct++;
+    const right = t.options ? t.options[t.correct] : fmt(t.answer) + " " + t.unit;
+    return `<section class="card rv task ${t.topic}">
+      <div class="rv-top"><span>${i + 1}. ${t.title}</span><span class="${ok ? "rv-ok" : "rv-bad"}">${ok ? "Верно" : "Неверно"}</span></div>
+      <p>${t.cond}</p>
+      ${t.svg ? `<div class="graph">${t.svg()}</div>` : ""}
+      <p>Твой ответ: <b>${yours}</b></p>
+      ${ok ? "" : `<p>Правильный ответ: <b>${right}</b></p>`}
+      <details ${ok ? "" : "open"}><summary>Решение</summary><div class="sol">${solHTML(t)}</div></details>
+    </section>`;
+  });
+  const grade = gradeFor(correct);
+  const better = grade > exBest.grade || (grade === exBest.grade && (correct > exBest.correct || (correct === exBest.correct && sec < exBest.sec)));
+  if (better) { Object.assign(exBest, { grade, correct, sec, date: new Date().toLocaleDateString("ru-RU") }); save(EX_KEY, exBest); }
+  const words = { 5: "Отлично!", 4: "Хорошо!", 3: "Удовлетворительно", 2: "Надо потренироваться" }[grade];
+  $("examResult").innerHTML = `
+    <section class="card result-head">
+      <p class="muted" style="margin:0">${timeout ? "Время вышло. " : ""}Оценка</p>
+      <div class="grade">${grade}</div>
+      <h2>${words}</h2>
+      <p class="muted">Верно ${correct} из ${EX_N}, время ${mmss(sec)}${better ? ". Новый лучший результат!" : ""}</p>
+      <div class="btns" style="justify-content:center">
+        <button type="button" class="main" id="exAgain">Ещё раз</button>
+        <button type="button" id="exTrain">В тренажёр</button>
+      </div>
+    </section>
+    <h2 style="margin:18px 4px 0">Разбор</h2>
+    ${review.join("")}`;
+  $("examRun").hidden = true; $("examResult").hidden = false;
+  ex = null;
+  showRows();
+  scrollTop();
+  $("exAgain").onclick = startExam;
+  $("exTrain").onclick = () => setView("train");
+  if (grade === 5) setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 160), 300);
+  if (timeout) toast("Время вышло, работа сдана");
+  showBest();
+}
+$("examGo").onclick = startExam;
+$("examSubmit").onclick = () => {
+  const left = EX_N - examCount();
+  if (left > 0 && !confirm(`Без ответа задач: ${left}. Всё равно сдать работу?`)) return;
+  finishExam(false);
+};
+showBest();
+
+// ================= Переключение вкладок =================
+let view = "tasks";
+function showRows() {
+  $("rowTasks").hidden = view !== "tasks";
+  $("rowTrain").hidden = view !== "train";
+  $("rowExam").hidden = !(view === "exam" && ex);
+}
+function scrollTop() {
+  const top = document.querySelector(".hero").offsetHeight;
+  if (scrollY > top) scrollTo({ top, behavior: "auto" });
+}
+function setView(v) {
+  view = v;
+  ["tasks", "train", "exam"].forEach(k => { $("view-" + k).hidden = k !== v; });
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  showRows();
+  scrollTop();
+  try { history.replaceState(null, "", v === "tasks" ? location.pathname : "#" + v); } catch (e) {}
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
+if (["#train", "#exam"].includes(location.hash)) setView(location.hash.slice(1));
+
+// ================= Симулятор: два заряда, силовые линии и живой график F(r) =================
+// Заряды можно таскать. Силовые линии строятся по шагам вдоль вектора напряжённости,
+// сила считается по закону Кулона: ширина поля на экране — 30 см.
+(function chargeSim() {
+  const cv = $("esCanvas"), g = cv.getContext("2d");
+  const SPAN = 30;
+  let W = 320, H = 270;
+  const ch = [{ x: 0.3, y: 0.48, q: 3 }, { x: 0.7, y: 0.48, q: -2 }];
+  const P = c => [c.x * W, c.y * H];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const qTxt = q => (q > 0 ? "+" : q < 0 ? "−" : "") + Math.abs(q);
+
+  function resize() {
+    const d = devicePixelRatio || 1;
+    W = cv.clientWidth || W; H = cv.clientHeight || H;
+    cv.width = W * d; cv.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  }
+  const rCm = () => { const [a, b] = P(ch[0]), [c, d] = P(ch[1]); return Math.hypot(a - c, b - d) / W * SPAN; };
+  const both = () => ch[0].q !== 0 && ch[1].q !== 0;
+  const force = () => K_C * Math.abs(ch[0].q * ch[1].q) * 1e-12 / Math.pow(rCm() / 100, 2);
+
+  // Напряжённость в точке экрана (в условных единицах — важно только направление)
+  function field(x, y) {
+    let ex = 0, ey = 0;
+    ch.forEach(c => {
+      if (!c.q) return;
+      const [cx0, cy0] = P(c), dx = x - cx0, dy = y - cy0, r2 = dx * dx + dy * dy + 1, s = c.q / (r2 * Math.sqrt(r2));
+      ex += s * dx; ey += s * dy;
+    });
+    return [ex, ey];
+  }
+  // Силовая линия: идём маленькими шагами вдоль поля (dir = 1) или против него (dir = −1)
+  function trace(x, y, dir) {
+    const pts = [[x, y]];
+    for (let k = 0; k < 700; k++) {
+      const [ex, ey] = field(x, y), m = Math.hypot(ex, ey);
+      if (m < 1e-12) break;
+      x += dir * 4 * ex / m; y += dir * 4 * ey / m;
+      pts.push([x, y]);
+      if (x < -30 || x > W + 30 || y < -30 || y > H + 30) break;
+      if (ch.some(c => { const [a, b] = P(c); return c.q && Math.hypot(x - a, y - b) < 13; })) break;
+    }
+    return pts;
+  }
+  function lines() {
+    const out = [], hasPos = ch.some(c => c.q > 0);
+    ch.forEach(c => {
+      if (!c.q || (c.q < 0 && hasPos)) return;   // линии идут от «+»; от «−» рисуем, только если «+» нет
+      const n = Math.min(24, 4 * Math.abs(c.q)), [a, b] = P(c), dir = c.q > 0 ? 1 : -1;
+      for (let k = 0; k < n; k++) {
+        const ang = 2 * Math.PI * (k + 0.5) / n;
+        out.push({ pts: trace(a + 16 * Math.cos(ang), b + 16 * Math.sin(ang), dir), dir });
+      }
+    });
+    return out;
+  }
+  function head(x, y, ang, s, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x - s * Math.cos(ang - 0.45), y - s * Math.sin(ang - 0.45));
+    g.lineTo(x - s * Math.cos(ang + 0.45), y - s * Math.sin(ang + 0.45));
+    g.closePath(); g.fill();
+  }
+  function arrowF(x, y, ux, uy, L) {
+    const x1 = x + ux * 18, y1 = y + uy * 18, x2 = x + ux * (18 + L), y2 = y + uy * (18 + L);
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 3.5; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    head(x2 + ux * 4, y2 + uy * 4, Math.atan2(uy, ux), 11, "#f59e0b");
+  }
+  function draw() {
+    const text = css("--text"), muted = css("--muted");
+    g.clearRect(0, 0, W, H);
+    // Силовые линии со стрелками посередине
+    g.lineWidth = 1.3; g.strokeStyle = muted; g.globalAlpha = .7;
+    lines().forEach(l => {
+      const p = l.pts; if (p.length < 4) return;
+      g.beginPath(); p.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke();
+      const m = Math.floor(p.length / 2), [x1, y1] = p[m - 1], [x2, y2] = p[m];
+      let ang = Math.atan2(y2 - y1, x2 - x1); if (l.dir < 0) ang += Math.PI;
+      head(x2, y2, ang, 7, muted);
+    });
+    g.globalAlpha = 1;
+    // Расстояние между зарядами
+    const [ax, ay] = P(ch[0]), [bx, by] = P(ch[1]);
+    g.save(); g.setLineDash([4, 4]); g.strokeStyle = text; g.globalAlpha = .45; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); g.restore();
+    g.fillStyle = text; g.font = "700 12px Nunito, system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText(`r = ${fmt(rCm())} см`, (ax + bx) / 2, (ay + by) / 2 - 10);
+    // Силы Кулона: одинаковые по величине, противоположные по направлению (третий закон Ньютона)
+    if (both()) {
+      const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d;
+      const s = ch[0].q * ch[1].q > 0 ? -1 : 1, L = Math.min(70, 14 + 20 * Math.log10(1 + force() * 4));
+      arrowF(ax, ay, s * ux, s * uy, L); arrowF(bx, by, -s * ux, -s * uy, L);
+    }
+    // Заряды
+    ch.forEach((c, k) => {
+      const [x, y] = P(c), col = c.q > 0 ? "#ef4444" : c.q < 0 ? "#3b82f6" : "#9ca3af";
+      const rg = g.createRadialGradient(x - 5, y - 5, 2, x, y, 16);
+      rg.addColorStop(0, "#ffffff"); rg.addColorStop(.35, col); rg.addColorStop(1, col);
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff"; g.font = "900 16px Nunito, system-ui, sans-serif"; g.textAlign = "center";
+      g.fillText(c.q > 0 ? "+" : c.q < 0 ? "−" : "0", x, y + 5);
+      g.fillStyle = text; g.font = "800 11px Nunito, system-ui, sans-serif";
+      g.fillText(`q${k ? "₂" : "₁"} = ${qTxt(c.q)} мкКл`, x, y + 31);
+    });
+  }
+
+  // ---------- Приборы и подсказки ----------
+  function showNumbers() {
+    $("gF").textContent = both() ? fmt(force()) : "0";
+    $("gR").textContent = fmt(rCm());
+    $("gK").textContent = !both() ? "нет силы" : ch[0].q * ch[1].q > 0 ? "отталкивание" : "притяжение";
+  }
+  const tip = $("simTip");
+  function say(text) { tip.textContent = text; tip.classList.remove("flash"); void tip.offsetWidth; tip.classList.add("flash"); }
+
+  // ---------- Живой график F(r) ----------
+  const pc = $("plotCanvas"), pg = pc.getContext("2d");
+  let PW = 300, PH = 190, trail = [];
+  function plotResize() {
+    const d = devicePixelRatio || 1;
+    PW = pc.clientWidth || PW; PH = pc.clientHeight || PH;
+    pc.width = PW * d; pc.height = PH * d;
+    pg.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function drawPlot() {
+    const pts = trail.slice();
+    if (both()) pts.push({ r: rCm(), F: force() });
+    const Fmax = Math.max(1e-6, ...pts.map(p => p.F)) * 1.2, Rmax = 34;
+    const Lm = 40, B = PH - 22, Rr = PW - 12, Tt = 14;
+    const X = v => Lm + (Rr - Lm) * v / Rmax, Y = v => B - (B - Tt) * v / Fmax;
+    const text = css("--text"), muted = css("--muted"), acc = css("--accent");
+    pg.clearRect(0, 0, PW, PH);
+    pg.strokeStyle = text; pg.fillStyle = text; pg.lineWidth = 1.5;
+    pg.beginPath(); pg.moveTo(Lm, Tt - 6); pg.lineTo(Lm, B); pg.lineTo(Rr + 6, B); pg.stroke();
+    pg.beginPath(); pg.moveTo(Lm - 4, Tt); pg.lineTo(Lm, Tt - 6); pg.lineTo(Lm + 4, Tt); pg.fill();
+    pg.beginPath(); pg.moveTo(Rr, B - 4); pg.lineTo(Rr + 6, B); pg.lineTo(Rr, B + 4); pg.fill();
+    pg.font = "700 12px Nunito, system-ui, sans-serif";
+    pg.textAlign = "left"; pg.fillText("F, Н", Lm + 6, Tt + 2);
+    pg.textAlign = "right"; pg.fillText("r, см", Rr + 4, B - 8);
+    pg.fillStyle = muted; pg.font = "11px Nunito, system-ui, sans-serif";
+    pg.fillText("0", Lm - 5, B + 14);
+    const yt = [Fmax / 2.4, Fmax / 1.2].map(v => Number(v.toPrecision(2)));
+    pg.textAlign = "right"; yt.forEach(v => pg.fillText(fmt(v), Lm - 5, Y(v) + 4));
+    pg.textAlign = "center"; [10, 20, 30].forEach(v => pg.fillText(String(v), X(v), B + 14));
+    // Пунктир: F = k·q₁·q₂ / r² для текущих зарядов
+    if (both()) {
+      const C = K_C * Math.abs(ch[0].q * ch[1].q) * 1e-8, r0 = Math.max(0.5, Math.sqrt(C / Fmax));
+      pg.save(); pg.setLineDash([5, 5]); pg.strokeStyle = muted; pg.lineWidth = 1.5; pg.beginPath();
+      for (let r = r0, k = 0; r <= Rmax; r += 0.2, k++) { const x = X(r), y = Y(C / (r * r)); k ? pg.lineTo(x, y) : pg.moveTo(x, y); }
+      pg.stroke(); pg.restore();
+      pg.fillStyle = muted; pg.font = "600 11px Nunito, system-ui, sans-serif"; pg.textAlign = "right";
+      pg.fillText("пунктир: F ~ 1/r²", Rr + 4, Tt + 2);
+    }
+    pg.fillStyle = acc; pg.globalAlpha = .55;
+    trail.forEach(q => { pg.beginPath(); pg.arc(X(q.r), Y(q.F), 2.4, 0, Math.PI * 2); pg.fill(); });
+    pg.globalAlpha = 1;
+    if (both()) { pg.fillStyle = "#f59e0b"; pg.beginPath(); pg.arc(X(rCm()), Y(force()), 6, 0, Math.PI * 2); pg.fill(); }
+  }
+  function note(txt) {
+    const n = $("plotNote");
+    if (n.textContent !== txt) { n.textContent = txt; n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); }
+  }
+  function record() {
+    if (!both()) return;
+    const r = rCm(), last = trail[trail.length - 1];
+    if (!last || Math.abs(last.r - r) > 0.25 || Math.abs(last.F - force()) > last.F * 0.01) trail.push({ r, F: force() });
+    if (trail.length > 400) trail.shift();
+  }
+  function update() { showNumbers(); record(); draw(); drawPlot(); }
+
+  // ---------- Перетаскивание пальцем ----------
+  let drag = -1, r0 = 0;
+  const pos = e => { const rc = cv.getBoundingClientRect(); return [e.clientX - rc.left, e.clientY - rc.top]; };
+  cv.addEventListener("pointerdown", e => {
+    const [x, y] = pos(e);
+    drag = ch.findIndex(c => { const [a, b] = P(c); return Math.hypot(a - x, b - y) < 30; });
+    if (drag < 0) return;
+    cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; r0 = rCm();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (drag < 0) return;
+    const [x, y] = pos(e), c = ch[drag], [ox, oy] = P(ch[1 - drag]);
+    const nx = Math.min(.94, Math.max(.06, x / W)), ny = Math.min(.82, Math.max(.1, y / H));
+    if (Math.hypot(nx * W - ox, ny * H - oy) < 36) return;   // не даём зарядам слипнуться
+    c.x = nx; c.y = ny;
+    const k = rCm() / r0;
+    if (both() && Math.abs(k - 1) > 0.15) {
+      const n = k > 1 ? k : 1 / k;
+      note(`Расстояние ${k > 1 ? "увеличилось" : "уменьшилось"} в ${fmt(n)} раза — сила ${k > 1 ? "уменьшилась" : "увеличилась"} в ${fmt(n * n)} раза. Закон Кулона: F ~ 1/r².`);
+    }
+    update();
+  });
+  const endDrag = () => { drag = -1; cv.style.cursor = "grab"; };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+
+  // ---------- Ползунки зарядов ----------
+  [1, 2].forEach(k => $("sQ" + k).addEventListener("input", e => {
+    ch[k - 1].q = +e.target.value;
+    $("oQ" + k).textContent = qTxt(ch[k - 1].q) + " мкКл";
+    const [a, b] = [ch[0].q, ch[1].q];
+    say(!a || !b ? "Один из зарядов равен нулю: поля от него нет, и силы взаимодействия нет."
+      : a * b > 0 ? "Одноимённые заряды отталкиваются: стрелки сил направлены друг от друга, а силовые линии расходятся."
+      : "Разноимённые заряды притягиваются: силовые линии идут от «+» к «−».");
+    note("Сила пропорциональна произведению зарядов: увеличь один заряд в 2 раза — сила вырастет в 2 раза, точка перейдёт на другую кривую.");
+    update();
+  }));
+  $("plotClear").onclick = () => { trail = []; drawPlot(); };
+
+  resize(); plotResize(); update();
+  addEventListener("resize", () => { resize(); plotResize(); draw(); drawPlot(); });
+  $("tabs").addEventListener("click", () => setTimeout(() => { if (view === "tasks") { resize(); plotResize(); draw(); drawPlot(); } }, 0));
+  // Шрифт загрузился — перерисовать подписи
+  if (document.fonts) document.fonts.ready.then(() => { draw(); drawPlot(); });
+})();
+</script>
+</body>
+</html>
